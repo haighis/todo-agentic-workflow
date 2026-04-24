@@ -1,0 +1,31 @@
+/*
+ * Port of .suggest-row / .suggest-chip from
+ * src/frontend/styles/app.css:443–467.
+ */
+.suggest-row {
+  padding: 0 20px 10px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.suggest-chip {
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 120ms;
+  cursor: pointer;
+}
+
+.suggest-chip:hover {
+  border-color: var(--accent, var(--violet-600));
+  color: var(--accent-deep, var(--violet-800));
+  background: var(--accent-soft, var(--violet-100));
+}

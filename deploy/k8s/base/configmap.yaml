@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: violet-config
+  namespace: violet
+  labels:
+    app.kubernetes.io/part-of: violet
+data:
+  # --- API (.NET) config ---
+  # SQLite path inside the api pod. The `api-data` PVC is mounted at /data.
+  # Prod overlay will flip this to a Postgres connection string when we
+  # migrate off SQLite (see ADR-003).
+  ConnectionStrings__AppDb: "Data Source=/data/violet.db"
+  # Disabled by default so migrations only run when the dev overlay flips it
+  # on. Prod runs migrations as an explicit pre-deploy job.
+  Features__ApplyMigrationsOnStart: "false"
+
+  # --- Cross-service URLs ---
+  API_BASE_URL: "http://api:8080"
+
+  # --- Agent model defaults (ADR-001) ---
+  # Flat names match Pydantic Settings on the agent (see src/agent/app/config.py).
+  AGENT_CHAT_MODEL: "moonshotai/kimi-k2.5"
+  AGENT_PLAN_MODEL: "anthropic/claude-opus-4.7"
+  AGENT_SCORE_MODEL: "anthropic/claude-haiku-4.5"
+
+  # --- OpenTelemetry ---
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.violet.svc.cluster.local:4317"

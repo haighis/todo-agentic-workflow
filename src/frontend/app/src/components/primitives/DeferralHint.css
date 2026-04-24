@@ -1,0 +1,12 @@
+/*
+ * DeferralHint — small italic caption that appears under a deferred
+ * todo. Shape matches the prototype's .nudge-card-label sibling
+ * conventions but lives as its own selector so consumers can target
+ * it directly.
+ */
+.deferral-hint {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 12px;
+  color: var(--clay-500);
+}

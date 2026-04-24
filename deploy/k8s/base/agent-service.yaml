@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent
+  namespace: violet
+  labels:
+    app: violet-agent
+    app.kubernetes.io/part-of: violet
+spec:
+  type: ClusterIP
+  selector:
+    app: violet-agent
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP

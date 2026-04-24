@@ -1,0 +1,55 @@
+/*
+ * AddListInline — inline input that lives at the bottom of the sidebar
+ * Lists / Goals groups (plan-008 Phase 3). Paint borrows from the
+ * prototype's muted sidebar affordance.
+ */
+.add-list-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px dashed var(--border);
+  margin-top: 4px;
+  transition: background 120ms;
+}
+
+.add-list-inline:focus-within {
+  border-color: var(--accent, var(--violet-600));
+  background: var(--surface);
+}
+
+.add-list-inline-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  padding: 2px 0;
+}
+
+.add-list-inline-input::placeholder {
+  color: var(--clay-300);
+}
+
+.add-list-inline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-soft, var(--violet-100));
+  color: var(--accent-deep, var(--violet-800));
+  border: 0;
+  cursor: pointer;
+}
+
+.add-list-inline-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

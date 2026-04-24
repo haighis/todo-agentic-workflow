@@ -1,0 +1,286 @@
+# Violet — local dev stack (Phase 5, Sprint 1).
+#
+# Edge proxy (Traefik) + three app services + observability stack
+# (OpenTelemetry Collector, Prometheus, Grafana, Loki, Promtail).
+#
+# **Primary URLs (no hosts file):** Traefik listens on
+# `http://localhost:${VIOLET_APP_PORT:-18080}` (web + OTLP via `/otel`) and
+# `http://localhost:${VIOLET_API_PORT:-18081}` (API + agent chat on the same path
+# split as the hostname flow). The agent is also published for health on
+# `http://localhost:${VIOLET_AGENT_PORT:-18082}/health`.
+#
+# Optional: hostnames `api.violet.local` / `app.violet.local` on Traefik :80
+# (see TRAFEFIK_HTTP_PORT) — add them to the hosts file if you use that path.
+#
+# Nginx in `web` proxies `/api/*`, `/auth/*`,
+# and `/signin-*` to the Api, and POST …/conversations/{id}/messages to the
+# Agent — so the default Vite base `/api/v1` works without rebuild.
+#
+# Copy `deploy/docker/.env.example` → `deploy/docker/.env` and set
+# `OPENROUTER_API_KEY` for live chat (optional for read-only UI smoke tests).
+#
+# Bring up:   docker compose -f deploy/docker/docker-compose.yml up -d
+# Validate:   docker compose -f deploy/docker/docker-compose.yml config --quiet
+#
+# Service groups:
+#   edge          — traefik
+#   apps          — api, agent, web
+#   observability — otel-collector, prometheus, grafana, loki, promtail
+
+name: violet
+
+services:
+  # ---------------------------------------------------------------------
+  # Edge proxy
+  # ---------------------------------------------------------------------
+  traefik:
+    image: traefik:v3.3
+    restart: unless-stopped
+    command:
+      - --configFile=/etc/traefik/traefik.yml
+    ports:
+      - "${VIOLET_APP_PORT:-18080}:18080"
+      - "${VIOLET_API_PORT:-18081}:18081"
+      # Optional hostname routing; default :80 (http://app.violet.local, etc.)
+      - "${TRAFEFIK_HTTP_PORT:-80}:80"
+      - "${TRAFEFIK_DASHBOARD_PORT:-8081}:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ../traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+      - ../traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro
+    networks:
+      - violet
+    labels:
+      - logging=promtail
+
+  # ---------------------------------------------------------------------
+  # Application services
+  # ---------------------------------------------------------------------
+  api:
+    build:
+      context: ../../src/backend
+      dockerfile: Violet.Api/Dockerfile
+    # Image defaults to non-root `app`; named volumes are root-owned, so SQLite
+    # at /data/violet.db fails with "unable to open database file". Root is
+    # acceptable for this local-only compose stack (do not copy to production).
+    user: '0:0'
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      # Allow CORS for localhost ports + legacy hostnames and Vite dev.
+      Cors__SpaOrigin: "http://localhost:${VIOLET_APP_PORT:-18080},http://app.violet.local,http://localhost:5173"
+      # Local compose: cookie auth without OAuth (override with compose overlay if you need real login).
+      AUTH_ENABLED: "false"
+      AUTH_DEVELOPMENT_USER_ID: "11111111-1111-1111-1111-111111111111"
+      ConnectionStrings__AppDb: "Data Source=/data/violet.db"
+      Features__ApplyMigrationsOnStart: "true"
+      # OTel endpoint override — Program.cs honours this env var first.
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4317"
+      Otel__Endpoint: "http://otel-collector:4317"
+      # Must match Api Auth:AgentService:Token (≥32 chars). Same default as appsettings.Development.json / dev-stack.ps1.
+      AGENT_SERVICE_TOKEN: "${AGENT_SERVICE_TOKEN:-dev-token-not-for-prod-at-least-32-chars-long}"
+    volumes:
+      - api_data:/data
+    depends_on:
+      otel-collector:
+        condition: service_started
+    networks:
+      - violet
+    labels:
+      - logging=promtail
+      - traefik.enable=true
+      # Fallback router: anything on api.violet.local that wasn't claimed by
+      # the agent's higher-priority router below ends up here.
+      - traefik.http.routers.violet-api.rule=Host(`api.violet.local`)
+      - traefik.http.routers.violet-api.entrypoints=web
+      - traefik.http.routers.violet-api.priority=1
+      - traefik.http.routers.violet-api.service=violet-api
+      - traefik.http.routers.violet-api.middlewares=violet-gzip@file,violet-sec-headers@file
+      - traefik.http.services.violet-api.loadbalancer.server.port=8080
+      - traefik.http.routers.violet-api-ports.rule=PathPrefix(`/`)
+      - traefik.http.routers.violet-api-ports.entrypoints=violet-api
+      - traefik.http.routers.violet-api-ports.priority=1
+      - traefik.http.routers.violet-api-ports.service=violet-api
+      - traefik.http.routers.violet-api-ports.middlewares=violet-gzip@file,violet-sec-headers@file
+
+  agent:
+    build:
+      context: ../../src/agent
+    restart: unless-stopped
+    environment:
+      API_BASE_URL: "http://api:8080"
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}"
+      # Must match Api Auth:AgentService:Token (≥32 chars). Same default as appsettings.Development.json / dev-stack.ps1.
+      AGENT_SERVICE_TOKEN: "${AGENT_SERVICE_TOKEN:-dev-token-not-for-prod-at-least-32-chars-long}"
+      # Pydantic-settings field `agent_chat_model` → env AGENT_CHAT_MODEL (not AGENT__CHAT_MODEL).
+      AGENT_CHAT_MODEL: "${AGENT_CHAT_MODEL:-moonshotai/kimi-k2.5}"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4317"
+    depends_on:
+      api:
+        condition: service_started
+      otel-collector:
+        condition: service_started
+    networks:
+      - violet
+    ports:
+      - "${VIOLET_AGENT_PORT:-18082}:8080"
+    labels:
+      - logging=promtail
+      - traefik.enable=true
+      # Chat SSE endpoint — split off from the api router. Higher priority so
+      # this rule wins the match for POST /api/v1/conversations/{id}/messages.
+      - traefik.http.routers.violet-agent.rule=Host(`api.violet.local`) && PathRegexp(`^/api/v1/conversations/[^/]+/messages$`)
+      - traefik.http.routers.violet-agent.entrypoints=web
+      - traefik.http.routers.violet-agent.priority=100
+      - traefik.http.routers.violet-agent.service=violet-agent
+      - traefik.http.routers.violet-agent.middlewares=violet-sec-headers@file
+      - traefik.http.routers.violet-agent-ports.rule=PathRegexp(`^/api/v1/conversations/[^/]+/messages$`)
+      - traefik.http.routers.violet-agent-ports.entrypoints=violet-api
+      - traefik.http.routers.violet-agent-ports.priority=100
+      - traefik.http.routers.violet-agent-ports.service=violet-agent
+      - traefik.http.routers.violet-agent-ports.middlewares=violet-sec-headers@file
+      - traefik.http.services.violet-agent.loadbalancer.server.port=8080
+
+  web:
+    build:
+      context: ../../src/frontend/app
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+      agent:
+        condition: service_started
+    networks:
+      - violet
+    labels:
+      - logging=promtail
+      - traefik.enable=true
+      - traefik.http.routers.violet-web.rule=Host(`app.violet.local`)
+      - traefik.http.routers.violet-web.entrypoints=web
+      - traefik.http.routers.violet-web.priority=10
+      - traefik.http.routers.violet-web.service=violet-web
+      - traefik.http.routers.violet-web.middlewares=violet-gzip@file,violet-sec-headers@file
+      - traefik.http.routers.violet-web-ports.rule=PathPrefix(`/`)
+      - traefik.http.routers.violet-web-ports.entrypoints=violet-app
+      - traefik.http.routers.violet-web-ports.priority=1
+      - traefik.http.routers.violet-web-ports.service=violet-web
+      - traefik.http.routers.violet-web-ports.middlewares=violet-gzip@file,violet-sec-headers@file
+      - traefik.http.services.violet-web.loadbalancer.server.port=80
+
+  # ---------------------------------------------------------------------
+  # Observability — OpenTelemetry Collector + Prometheus + Grafana +
+  # Loki + Promtail. Phase 5 wiring; Tempo (traces backend) is deferred.
+  # ---------------------------------------------------------------------
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.115.1
+    restart: unless-stopped
+    command: ["--config=/etc/otel/config.yml"]
+    volumes:
+      - ../observability/otel-collector/config.yml:/etc/otel/config.yml:ro
+    ports:
+      # Exposed for local agents / curl-based smoke tests. The browser
+      # never hits these directly — it goes through Traefik's /otel route.
+      - "4317:4317"
+      - "4318:4318"
+    networks:
+      - violet
+    labels:
+      - logging=promtail
+      - traefik.enable=true
+      # OTLP/HTTP — router + service on the same container (avoids empty/wrong backends).
+      - traefik.http.routers.violet-otel.rule=Host(`app.violet.local`) && PathPrefix(`/otel`)
+      - traefik.http.routers.violet-otel.entrypoints=web
+      - traefik.http.routers.violet-otel.priority=100
+      - traefik.http.routers.violet-otel.service=violet-otel
+      - traefik.http.routers.violet-otel.middlewares=violet-otel-strip@file,violet-otel-cors@file
+      - traefik.http.routers.violet-otel-ports.rule=PathPrefix(`/otel`)
+      - traefik.http.routers.violet-otel-ports.entrypoints=violet-app
+      - traefik.http.routers.violet-otel-ports.priority=100
+      - traefik.http.routers.violet-otel-ports.service=violet-otel
+      - traefik.http.routers.violet-otel-ports.middlewares=violet-otel-strip@file,violet-otel-cors@file
+      - traefik.http.services.violet-otel.loadbalancer.server.port=4318
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-lifecycle
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ../observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../observability/prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - violet
+    labels:
+      - logging=promtail
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: "${GF_ADMIN_USER:-admin}"
+      GF_SECURITY_ADMIN_PASSWORD: "${GF_ADMIN_PASSWORD:-admin}"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: "Viewer"
+      # So anonymous Viewers can open Explore and query the provisioned Loki datasource.
+      GF_USERS_VIEWERS_CAN_EDIT: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ../observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana_state:/var/lib/grafana
+    depends_on:
+      - prometheus
+      - loki
+    ports:
+      # Host 3000 is often taken (e.g. Vite, other stacks). Map host :${GRAFANA_HOST_PORT:-3001} → 3000 in container.
+      - "${GRAFANA_HOST_PORT:-3001}:3000"
+    networks:
+      - violet
+    labels:
+      - logging=promtail
+
+  loki:
+    image: grafana/loki:3.3.2
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/loki-config.yml"]
+    volumes:
+      - ../observability/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - loki_data:/loki
+    ports:
+      - "3100:3100"
+    networks:
+      - violet
+    labels:
+      - logging=promtail
+
+  promtail:
+    image: grafana/promtail:3.3.2
+    restart: unless-stopped
+    command: ["-config.file=/etc/promtail/promtail-config.yml"]
+    volumes:
+      - ../observability/promtail/promtail-config.yml:/etc/promtail/promtail-config.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - promtail_positions:/tmp
+    depends_on:
+      - loki
+    networks:
+      - violet
+
+networks:
+  # Literal name must match `providers.docker.network` in deploy/traefik/traefik.yml (`violet`).
+  # Without this, Compose creates `violet_violet` and Traefik cannot route to api/web/agent.
+  violet:
+    name: violet
+    driver: bridge
+
+volumes:
+  api_data:
+  grafana_state:
+  loki_data:
+  prometheus_data:
+  promtail_positions:

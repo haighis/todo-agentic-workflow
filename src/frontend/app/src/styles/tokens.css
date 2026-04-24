@@ -1,0 +1,199 @@
+/* ============================================================
+   Violet Design System — Colors & Type (tokens)
+   ============================================================
+   All tokens use oklch() for perceptually uniform color work.
+   Palette intent: dusty violet + warm earth neutrals + sparing
+   clay/moss/wheat accents. No neon, no pure grey, no rainbow
+   gradients.
+
+   This is the production copy owned by the Vue app per ADR-004
+   Phase 1. The runnable prototype at ../../styles/tokens.css
+   (relative to app/src) remains the visual reference spec — do
+   not edit it in isolation; amend per ADR-004 review rule 8.
+   ============================================================ */
+
+/* -----------------------------
+   Fonts
+   ----------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* ============================================================
+     COLORS — PRIMITIVES
+     ============================================================ */
+
+  /* Violets — dusty, desaturated, earthen */
+  --violet-50: oklch(97% 0.012 310deg);
+  --violet-100: oklch(93% 0.025 310deg);
+  --violet-200: oklch(87% 0.045 310deg);
+  --violet-300: oklch(78% 0.068 310deg);
+  --violet-400: oklch(68% 0.085 310deg);
+  --violet-500: oklch(58% 0.095 310deg);
+  --violet-600: oklch(48% 0.09 310deg); /* signature */
+  --violet-700: oklch(38% 0.075 310deg);
+  --violet-800: oklch(28% 0.055 310deg);
+  --violet-900: oklch(20% 0.04 310deg);
+
+  /* Earth neutrals — warm, never pure grey */
+  --bone: oklch(97.5% 0.01 80deg); /* page bg */
+  --sand: oklch(94% 0.014 75deg); /* alt section */
+  --linen: oklch(90% 0.018 70deg); /* subtle surfaces */
+  --stone: oklch(78% 0.014 65deg); /* borders, rules */
+  --clay-300: oklch(65% 0.04 55deg); /* secondary text */
+  --clay-500: oklch(48% 0.04 50deg); /* body text */
+  --ink: oklch(24% 0.025 45deg); /* primary text */
+  --ink-deep: oklch(16% 0.02 40deg); /* headlines */
+
+  /* Accents (use sparingly) */
+  --clay: oklch(62% 0.11 40deg); /* terracotta */
+  --moss: oklch(55% 0.065 140deg); /* muted moss */
+  --wheat: oklch(78% 0.095 85deg); /* wheat ochre */
+
+  /* Semantic states */
+  --success: oklch(55% 0.075 150deg);
+  --warning: oklch(72% 0.115 75deg);
+  --danger: oklch(55% 0.13 28deg);
+  --info: var(--violet-600);
+
+  /* ============================================================
+     COLORS — SEMANTIC
+     ============================================================ */
+  --bg: var(--bone);
+  --bg-alt: var(--sand);
+  --bg-inset: var(--linen);
+  --surface: oklch(100% 0 0deg);
+  --surface-raised: oklch(100% 0 0deg);
+  --fg-1: var(--ink-deep); /* headlines */
+  --fg-2: var(--ink); /* body */
+  --fg-3: var(--clay-500); /* secondary */
+  --fg-4: var(--clay-300); /* tertiary / captions */
+  --border: oklch(24% 0.025 45deg / 10%);
+  --border-strong: oklch(24% 0.025 45deg / 18%);
+  --brand: var(--violet-600);
+  --brand-soft: var(--violet-100);
+  --brand-deep: var(--violet-800);
+  --on-brand: var(--violet-50);
+
+  /* Accent theming defaults — body[data-accent="..."] overrides these.
+     Kept here so `:root` always resolves to a violet theme even before
+     main.ts sets document.body.dataset.accent. */
+  --accent: var(--violet-600);
+  --accent-soft: var(--violet-100);
+  --accent-deep: var(--violet-800);
+  --accent-200: var(--violet-200);
+  --accent-300: var(--violet-300);
+  --accent-400: var(--violet-400);
+
+  /* ============================================================
+     TYPOGRAPHY — PRIMITIVES
+     ============================================================ */
+  --font-display: 'Fraunces', 'Cambria', Georgia, serif;
+  --font-body: 'Inter Tight', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Type scale — fluid but capped */
+  --text-xs: 0.75rem; /* 12 */
+  --text-sm: 0.875rem; /* 14 */
+  --text-md: 1rem; /* 16 */
+  --text-lg: 1.125rem; /* 18 */
+  --text-xl: 1.375rem; /* 22 */
+  --text-2xl: 1.75rem; /* 28 */
+  --text-3xl: 2.25rem; /* 36 */
+  --text-4xl: 3rem; /* 48 */
+  --text-5xl: 4rem; /* 64 */
+  --text-6xl: 5.25rem; /* 84 */
+  --leading-tight: 1.05;
+  --leading-snug: 1.2;
+  --leading-body: 1.55;
+  --leading-loose: 1.75;
+  --tracking-tight: -0.02em;
+  --tracking-body: 0;
+  --tracking-wide: 0.06em;
+
+  /* ============================================================
+     SPACING
+     ============================================================ */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 20px;
+  --space-7: 24px;
+  --space-8: 32px;
+  --space-9: 40px;
+  --space-10: 56px;
+  --space-11: 72px;
+  --space-12: 96px;
+  --space-13: 128px;
+
+  /* ============================================================
+     RADII
+     ============================================================ */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  /* ============================================================
+     SHADOWS
+     ============================================================ */
+  --shadow-paper-sm: 0 1px 2px oklch(25% 0.02 40deg / 6%);
+  --shadow-paper-md:
+    0 4px 12px oklch(25% 0.02 40deg / 8%), 0 1px 2px oklch(25% 0.02 40deg / 4%);
+  --shadow-paper-lg: 0 20px 40px -12px oklch(25% 0.02 40deg / 15%);
+  --shadow-violet: 0 0 0 4px oklch(62% 0.12 310deg / 18%);
+  --shadow-inset: inset 0 1px 2px oklch(25% 0.02 40deg / 8%);
+
+  /* ============================================================
+     MOTION
+     ============================================================ */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-hover: 120ms;
+  --dur-entrance: 200ms;
+  --dur-page: 400ms;
+}
+
+/* ============================================================
+   ACCENT THEMES — body[data-accent="violet|clay|moss|wheat"]
+   Ported verbatim from prototype app.css (lines 18–50). These
+   swap only custom-property values, so they stay in the token
+   layer where raw oklch()/color literals are allowed.
+   ============================================================ */
+body[data-accent='violet'] {
+  --accent: var(--violet-600);
+  --accent-soft: var(--violet-100);
+  --accent-deep: var(--violet-800);
+  --accent-200: var(--violet-200);
+  --accent-300: var(--violet-300);
+  --accent-400: var(--violet-400);
+}
+
+body[data-accent='clay'] {
+  --accent: oklch(55% 0.105 40deg);
+  --accent-soft: oklch(94% 0.025 55deg);
+  --accent-deep: oklch(35% 0.075 35deg);
+  --accent-200: oklch(88% 0.055 50deg);
+  --accent-300: oklch(78% 0.085 45deg);
+  --accent-400: oklch(65% 0.105 42deg);
+}
+
+body[data-accent='moss'] {
+  --accent: oklch(48% 0.065 140deg);
+  --accent-soft: oklch(93% 0.025 135deg);
+  --accent-deep: oklch(30% 0.045 140deg);
+  --accent-200: oklch(85% 0.045 138deg);
+  --accent-300: oklch(72% 0.06 140deg);
+  --accent-400: oklch(60% 0.07 140deg);
+}
+
+body[data-accent='wheat'] {
+  --accent: oklch(58% 0.09 80deg);
+  --accent-soft: oklch(94% 0.035 85deg);
+  --accent-deep: oklch(38% 0.065 75deg);
+  --accent-200: oklch(86% 0.06 82deg);
+  --accent-300: oklch(75% 0.085 82deg);
+  --accent-400: oklch(66% 0.095 80deg);
+}

@@ -1,0 +1,15 @@
+# Grafana dashboard provider — loads JSON dashboards from this folder.
+
+apiVersion: 1
+
+providers:
+  - name: violet
+    orgId: 1
+    folder: Violet
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards
+      foldersFromFilesStructure: false

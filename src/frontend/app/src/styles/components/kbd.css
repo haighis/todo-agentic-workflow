@@ -1,0 +1,12 @@
+/*
+ * Port of .kbd from src/frontend/styles/app.css:1181–1189.
+ */
+.kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: oklch(24% 0.025 45deg / 6%);
+  color: var(--clay-500);
+  border: 1px solid var(--border);
+}

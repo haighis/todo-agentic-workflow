@@ -1,0 +1,34 @@
+## .NET build outputs
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+## SQLite data / Hangfire store
+**/*.db
+**/*.db-*
+**/*.sqlite
+**/*.sqlite-*
+
+## User / tooling local files
+**/*.user
+**/*.suo
+**/.vs/
+**/.idea/
+**/.vscode/
+
+## Test artefacts
+**/TestResults/
+**/coverage/
+**/*.trx
+**/*.coverage
+
+## VCS / OS cruft
+**/.git
+**/.gitignore
+**/.gitattributes
+**/.DS_Store
+**/Thumbs.db
+
+## Markdown / editor docs don't belong in the image
+**/*.md

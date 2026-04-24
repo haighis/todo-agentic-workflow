@@ -1,0 +1,17 @@
+/*
+ * AppSidebar composition styles (plan-008 Phase 4). The per-row shape
+ * lives on SidebarListItem/.desk-side-item; this file is just spacing
+ * glue for the group labels + RouterLink reset.
+ */
+.app-sidebar-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.app-sidebar-empty {
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--clay-300);
+  font-style: italic;
+}

@@ -1,0 +1,78 @@
+name: ci-agent
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/agent/**
+      - .github/workflows/ci-agent.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - src/agent/**
+      - .github/workflows/ci-agent.yml
+
+concurrency:
+  group: ci-agent-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-typecheck-test:
+    name: ruff / mypy / pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: src/agent
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+          cache-dependency-glob: src/agent/uv.lock
+
+      - name: Sync dependencies
+        run: uv sync --frozen
+
+      - name: Ruff
+        run: uv run ruff check .
+
+      - name: Mypy
+        run: uv run mypy app/
+
+      - name: Pytest
+        run: uv run pytest -q --junitxml=pytest-report.xml
+
+      - name: Verify harness coherence
+        # Sanity check that HARNESS.md carries the pinned-SHA contract and
+        # the vendor/ folder is in place. Vendor/ may be empty until plan-001
+        # lands the real harness, so we only assert existence.
+        run: |
+          set -euo pipefail
+          if ! grep -q "Pinned commit SHA" HARNESS.md; then
+            echo "HARNESS.md is missing the 'Pinned commit SHA' section" >&2
+            exit 1
+          fi
+          if [ ! -d vendor ]; then
+            echo "src/agent/vendor/ is missing" >&2
+            exit 1
+          fi
+          echo "harness coherence OK"
+
+      - name: Upload pytest report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-pytest-report
+          path: src/agent/pytest-report.xml
+          if-no-files-found: ignore
+          retention-days: 14

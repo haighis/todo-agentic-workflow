@@ -1,0 +1,67 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: violet
+
+resources:
+  - ../../base
+
+# Prod pins to a moving `stable` tag. CI promotes a SHA-pinned image onto
+# that tag after the staging bake.
+images:
+  - name: ghcr.io/violet/api
+    newTag: stable
+  - name: ghcr.io/violet/agent
+    newTag: stable
+  - name: ghcr.io/violet/web
+    newTag: stable
+
+# Prod replica counts: 1 api (SQLite constraint), 2 web. Agent stays at 1
+# until we have a reason to scale it.
+patches:
+  - target:
+      kind: Deployment
+      name: api
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+
+  - target:
+      kind: Deployment
+      name: web
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+
+  # Prod never auto-applies migrations. A separate pre-deploy job owns that.
+  - target:
+      kind: ConfigMap
+      name: violet-config
+    patch: |-
+      - op: replace
+        path: /data/Features__ApplyMigrationsOnStart
+        value: "false"
+
+  # Base hostnames already target api.violet.example / app.violet.example —
+  # prod inherits them as-is. Listed explicitly for parity with dev so a
+  # future split of prod into multiple envs has a single place to change.
+  - target:
+      kind: IngressRoute
+      name: violet-api
+    patch: |-
+      - op: replace
+        path: /spec/routes/0/match
+        value: Host(`api.violet.example`) && PathRegexp(`^/api/v1/conversations/[^/]+/messages$`)
+      - op: replace
+        path: /spec/routes/1/match
+        value: Host(`api.violet.example`)
+
+  - target:
+      kind: IngressRoute
+      name: violet-web
+    patch: |-
+      - op: replace
+        path: /spec/routes/0/match
+        value: Host(`app.violet.example`)

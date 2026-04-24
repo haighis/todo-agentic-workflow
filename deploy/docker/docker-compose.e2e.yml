@@ -1,0 +1,23 @@
+# Optional overlay for Playwright full-stack E2E (plan-008 T44).
+#
+# The main `docker-compose.yml` already sets Development + `AUTH_ENABLED=false`
+# for local runs. This file remains so CI/docs can pass the same `-f` pair
+# without changing behavior; add E2E-only overrides here when needed.
+#
+# Usage:
+#   docker compose -f deploy/docker/docker-compose.yml \
+#     -f deploy/docker/docker-compose.e2e.yml up -d --build
+#
+# Then (default app URL http://localhost:18080; see deploy/docker/.env.example):
+#   E2E_FULL_STACK=1 npx playwright test tests/e2e/full-stack.spec.ts
+
+services:
+  api:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      AUTH_ENABLED: "false"
+      AUTH_DEVELOPMENT_USER_ID: "11111111-1111-1111-1111-111111111111"
+      ConnectionStrings__AppDb: "Data Source=/data/violet.db"
+      Features__ApplyMigrationsOnStart: "true"
+      Otel__Endpoint: "http://otel-collector:4317"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4317"

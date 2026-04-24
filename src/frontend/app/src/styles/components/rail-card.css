@@ -1,0 +1,63 @@
+/*
+ * Port of .rail-card / .rail-card--tinted / .desk-rail from
+ * src/frontend/styles/app.css:860–904.
+ */
+.desk-rail {
+  background: oklch(97% 0.012 78deg);
+  border-left: 1px solid var(--border);
+  padding: 22px;
+  /* Let ChatDock own vertical scroll (.chat-dock-messages) so the composer stays pinned. */
+  overflow: hidden;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ChatDock is the only rail child — grow so height:100% / flex layout resolve */
+.desk-rail > * {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.desk-rail-h {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--clay-300);
+  margin-bottom: 6px;
+}
+
+.rail-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rail-card--tinted {
+  background: var(--accent-soft, var(--violet-100));
+  border-color: transparent;
+}
+
+.rail-card-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink-deep);
+  font-variation-settings: 'opsz' 20;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+}
+
+.rail-card-body {
+  font-size: 13px;
+  color: var(--clay-500);
+  line-height: 1.45;
+}

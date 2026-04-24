@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="oklch(93% 0.025 310)"></stop>
+      <stop offset="60%" stop-color="oklch(94% 0.014 75)"></stop>
+      <stop offset="100%" stop-color="oklch(87% 0.045 310)"></stop>
+    </linearGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="1.8" numOctaves="2" seed="3"></feTurbulence>
+      <feColorMatrix values="0 0 0 0 0.2  0 0 0 0 0.15  0 0 0 0 0.2  0 0 0 0.06 0"></feColorMatrix>
+      <feComposite in2="SourceGraphic" operator="in"></feComposite>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bgGrad)"></rect>
+  <rect width="1600" height="900" filter="url(#grain)"></rect>
+  
+  <circle cx="300" cy="220" r="260" fill="oklch(78% 0.068 310)" opacity="0.22"></circle>
+  <circle cx="1300" cy="700" r="340" fill="oklch(62% 0.110 40)" opacity="0.12"></circle>
+</svg>

@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: violet
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  # secret.example.yaml is documentation of the shape; the real
+  # `violet-secrets` Secret is applied out of band. It is deliberately NOT
+  # listed here.
+  - api-deployment.yaml
+  - api-service.yaml
+  - agent-deployment.yaml
+  - agent-service.yaml
+  - web-deployment.yaml
+  - web-service.yaml
+  - traefik-ingressroute.yaml
+  - servicemonitor.yaml
+
+commonLabels:
+  app.kubernetes.io/part-of: violet

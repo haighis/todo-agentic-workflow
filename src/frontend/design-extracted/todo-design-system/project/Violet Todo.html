@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Violet · a task manager that talks back</title>
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/app.css">
+</head>
+<body data-accent="violet" data-bubble="editorial">
+
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="components/icons.jsx"></script>
+<script type="text/babel" src="components/data.jsx"></script>
+<script type="text/babel" src="components/chat.jsx"></script>
+<script type="text/babel" src="components/ios-frame.jsx"></script>
+<script type="text/babel" src="components/browser-window.jsx"></script>
+<script type="text/babel" src="components/mobile.jsx"></script>
+<script type="text/babel" src="components/desktop.jsx"></script>
+<script type="text/babel" src="components/tweaks.jsx"></script>
+
+<script type="text/babel">
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accent": "clay",
+  "personality": "journaler",
+  "bubble": "editorial",
+  "mode": "full"
+}/*EDITMODE-END*/;
+
+function App() {
+  const [state, setState] = React.useState(TWEAK_DEFAULTS);
+
+  // keep body data attrs in sync
+  React.useEffect(() => {
+    document.body.dataset.accent = state.accent;
+    document.body.dataset.bubble = state.bubble;
+  }, [state.accent, state.bubble]);
+
+  // per-frame screen state
+  const [mobileScreen, setMobileScreen] = React.useState(() => localStorage.getItem('violet_m_screen') || 'chat');
+  const [deskScreen, setDeskScreen] = React.useState(() => localStorage.getItem('violet_d_screen') || 'chat');
+  const [showVoice, setShowVoice] = React.useState(false);
+  React.useEffect(() => { localStorage.setItem('violet_m_screen', mobileScreen); }, [mobileScreen]);
+  React.useEffect(() => { localStorage.setItem('violet_d_screen', deskScreen); }, [deskScreen]);
+
+  const emptyMode = state.mode === 'empty';
+
+  return (
+    <div className="stage">
+
+      {/* INTRO */}
+      <div className="stage-intro">
+        <div className="wordmark">
+          <span className="wordmark-dot"/> Violet
+        </div>
+        <h1>A task manager that <em>talks with you</em>,<br/>not one you have to operate.</h1>
+        <p>
+          Capture what's in your head in plain language. Get proactive help surfacing
+          what matters. Trust the agent to reach you on whatever channel you actually check.
+        </p>
+        <p style={{fontFamily:'var(--font-display)', fontStyle:'italic', fontSize: 15, color:'var(--clay-300)'}}>
+          Chat is the home. Everything else — a list, a review, a voice note — is one gesture away.
+        </p>
+      </div>
+
+      {/* PRIMARY: mobile + desktop, chat-first */}
+      <div className="stage-label">Direction 01 · Editorial · chat is home</div>
+      <div className="stage-row">
+        <div className="stage-row-inner" style={{alignItems: 'flex-start'}}>
+          <div style={{display:'flex', flexDirection:'column', gap: 20, alignItems:'center'}}>
+            <IOSDevice width={390} height={820}>
+              <MobileApp
+                personality={state.personality}
+                emptyMode={emptyMode}
+                screen={mobileScreen}
+                setScreen={setMobileScreen}
+                showVoice={showVoice && mobileScreen === 'chat'}
+                setShowVoice={setShowVoice}
+              />
+            </IOSDevice>
+            <div className="stage-caption" style={{fontSize: 14, maxWidth: 380}}>
+              Mobile · tap <span className="kbd">Chat</span> <span className="kbd">Today</span> <span className="kbd">Review</span> <span className="kbd">Reach</span> to jump
+            </div>
+          </div>
+
+          <div style={{display:'flex', flexDirection:'column', gap: 20, alignItems:'center'}}>
+            <ChromeWindow
+              width={1120}
+              height={760}
+              tabs={[{title: 'Violet — Chat'}, {title: 'Docs'}]}
+              activeIndex={0}
+              url="violet.so/chat">
+              <DesktopApp
+                personality={state.personality}
+                emptyMode={emptyMode}
+                screen={deskScreen}
+                setScreen={setDeskScreen}
+                setShowVoice={setShowVoice}
+              />
+            </ChromeWindow>
+            <div className="stage-caption" style={{fontSize: 14, maxWidth: 900}}>
+              Desktop · sidebar for navigation, chat in the middle, a quiet right rail for nudges and goals
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Voice capture — shown as a static mock of the modal */}
+      <div className="stage-label">Voice capture · hands-free, in any language</div>
+      <div className="stage-row">
+        <div className="stage-row-inner">
+          <VoiceShowcase stage="listening"/>
+          <VoiceShowcase stage="final"/>
+          <VoiceShowcase stage="parsed"/>
+        </div>
+        <div className="stage-caption">
+          Three moments: listening, transcript finalized, Violet's structured understanding you can accept or edit.
+          Try it live — tap the mic inside either frame above.
+        </div>
+      </div>
+
+      {/* DIRECTION 02 · BOLDER — full-bleed brief */}
+      <div className="stage-label">Direction 02 · Bolder · the morning brief</div>
+      <div className="stage-row">
+        <div className="stage-row-inner">
+          <IOSDevice width={390} height={820}>
+            <BriefMorning personality={state.personality}/>
+          </IOSDevice>
+          <IOSDevice width={390} height={820}>
+            <BriefGoal/>
+          </IOSDevice>
+        </div>
+        <div className="stage-caption">
+          A deep-violet, full-bleed opener — chat still underneath. For people who want a <em>moment</em> with the day, not a dashboard.
+        </div>
+      </div>
+
+      {/* DIRECTION 03 · NOVEL — the page */}
+      <div className="stage-label">Direction 03 · Novel · the page</div>
+      <div className="stage-row">
+        <div className="stage-row-inner">
+          <PageDesktop personality={state.personality}/>
+        </div>
+        <div className="stage-caption">
+          No bubbles. Violet and you share a single page — she writes in the margin, you write in the body.
+          A journal that talks back.
+        </div>
+      </div>
+
+      {/* NUDGES + EMPTY STATES preview */}
+      <div className="stage-label">Supporting states</div>
+      <div className="stage-row">
+        <div className="stage-row-inner">
+          <IOSDevice width={390} height={820}>
+            <InboxScreenStatic/>
+          </IOSDevice>
+          <IOSDevice width={390} height={820}>
+            <SignInScreen/>
+          </IOSDevice>
+        </div>
+        <div className="stage-caption">
+          Notification preferences (you pick the channel & the timing) and a low-key sign-in — Google via Auth0, no password to remember.
+        </div>
+      </div>
+
+      <div className="stage-intro" style={{marginTop: 24, opacity: 0.85}}>
+        <div style={{fontFamily:'var(--font-display)', fontStyle:'italic', fontSize: 18, color:'var(--clay-500)'}}>
+          What's on the cutting-room floor for v1
+        </div>
+        <div style={{fontSize: 13.5, color:'var(--clay-500)', lineHeight: 1.6}}>
+          Sharing · recurring · subtasks · attachments · offline edits · audit history · import/export · push notifications · email-password sign-up.
+          <br/><span style={{color:'var(--clay-300)'}}>(Named explicitly, because saying what something <em style={{fontStyle: 'italic', fontFamily:'var(--font-display)'}}>isn't</em> is part of the pitch.)</span>
+        </div>
+      </div>
+
+      <TweaksPanel state={state} setState={setState}/>
+
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────
+// Direction 2 — bolder brief
+// ────────────────────────────────────────────────
+function BriefMorning({ personality }) {
+  return (
+    <div className="app" style={{background:'linear-gradient(180deg, var(--violet-800) 0, var(--violet-700) 40%, var(--violet-900) 100%)'}}>
+      <div style={{padding: '56px 24px 24px', color: 'var(--bone)'}}>
+        <div style={{fontFamily:'var(--font-body)', fontSize: 11, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', opacity: 0.65}}>
+          {dayStr()} · 07:48
+        </div>
+        <div style={{fontFamily:'var(--font-display)', fontSize: 40, lineHeight: 1.05, letterSpacing: '-0.03em', fontWeight: 400, marginTop: 8, fontVariationSettings: "'opsz' 120"}}>
+          <em style={{fontStyle:'italic'}}>Good morning,</em><br/>Noor.
+        </div>
+      </div>
+      <div style={{padding: '0 24px 18px', color: 'var(--bone)'}}>
+        <div style={{fontFamily:'var(--font-display)', fontStyle: 'italic', fontSize: 20, lineHeight: 1.4, opacity: 0.9, fontVariationSettings: "'opsz' 36"}}>
+          Five things are waiting. One has been waiting too long. <br/>What do you want to do about the investor update?
+        </div>
+      </div>
+      <div style={{flex: 1, background: 'var(--bone)', borderRadius: '28px 28px 0 0', padding: '22px 20px 16px', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 12}}>
+        <div style={{display:'flex', justifyContent:'space-between', alignItems:'baseline'}}>
+          <div style={{fontFamily:'var(--font-body)', fontSize: 10.5, fontWeight: 600, letterSpacing:'0.12em', textTransform:'uppercase', color:'var(--clay-300)'}}>On the plate</div>
+          <div style={{fontFamily:'var(--font-display)', fontStyle:'italic', fontSize: 13, color:'var(--clay-300)'}}>5 items</div>
+        </div>
+        {SEED_TASKS.filter(t => (t.due === 'Today' || t.overdue) && !t.done).slice(0, 5).map(t => <TaskRow key={t.id} task={t}/>)}
+        <div style={{display:'flex', gap: 8, marginTop: 8}}>
+          <button className="btn btn--accent" style={{flex:1, justifyContent:'center'}}><IconChat size={14}/> Talk about the day</button>
+          <button className="btn btn--ghost"><IconMic size={14}/></button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BriefGoal() {
+  return (
+    <div className="app">
+      <div style={{padding:'56px 22px 16px', display:'flex', flexDirection:'column', gap:4}}>
+        <div className="review-eyebrow">Goal · week 1 of 4</div>
+        <div style={{fontFamily:'var(--font-display)', fontSize: 34, letterSpacing:'-0.03em', lineHeight: 1.05, color:'var(--ink-deep)', fontWeight: 400}}>Launch the <em style={{fontStyle:'italic', color:'var(--accent, var(--violet-600))'}}>product</em></div>
+      </div>
+      <div style={{padding: '0 22px', display:'flex', gap:10, alignItems:'center', marginBottom: 10}}>
+        <div style={{flex:1, height:6, background:'var(--bg-inset)', borderRadius:999, overflow:'hidden'}}>
+          <div style={{width:'22%', height:'100%', background:'var(--accent, var(--violet-600))'}}/>
+        </div>
+        <div style={{fontSize:12, color:'var(--clay-300)'}}>3 / 12</div>
+      </div>
+      <div style={{flex:1, overflow:'auto', padding:'6px 22px 20px', display:'flex', flexDirection:'column', gap: 14}} className="thin-scroll">
+        {GOAL_PLAN.weeks.map((w, i) => (
+          <div key={i} style={{borderLeft: i === 0 ? '2px solid var(--accent, var(--violet-600))' : '2px solid var(--border)', paddingLeft: 14, paddingBottom: 4}}>
+            <div style={{fontFamily:'var(--font-display)', fontStyle:'italic', fontSize:17, color: i===0 ? 'var(--accent-deep, var(--violet-800))' : 'var(--clay-500)', fontWeight: 500}}>{w.label} · {w.theme}</div>
+            <ul style={{margin: '6px 0 0', padding:0, listStyle:'none', display:'flex', flexDirection:'column', gap:4}}>
+              {w.items.map((it, j) => (
+                <li key={j} style={{fontSize: 14, color:'var(--ink-deep)', lineHeight: 1.4, display:'flex', gap:8, alignItems:'flex-start'}}>
+                  <span style={{display:'inline-block', width:14, height:14, borderRadius:'50%', border:'1.5px solid var(--stone)', flexShrink:0, marginTop:2}}/>
+                  <span>{it}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div style={{padding:'10px 22px 22px'}}>
+        <button className="btn btn--accent" style={{width:'100%', justifyContent:'center', padding: 12}}>
+          <IconChat size={14}/> Talk through this week
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────
+// Direction 3 — "the page"
+// ────────────────────────────────────────────────
+function PageDesktop() {
+  return (
+    <div style={{width: 1120, height: 720, background:'var(--bone)', borderRadius: 18, overflow: 'hidden', boxShadow: 'var(--shadow-paper-lg)', display:'grid', gridTemplateColumns:'1fr 280px'}}>
+      <div style={{padding:'52px 72px 48px', overflowY:'auto', position:'relative'}}>
+        <div style={{maxWidth: 560, display:'flex', flexDirection:'column', gap: 20}}>
+          <div style={{fontFamily:'var(--font-body)', fontSize: 11, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color:'var(--clay-300)'}}>
+            Tuesday, Oct 17 · a page
+          </div>
+          <h2 style={{fontFamily:'var(--font-display)', fontSize: 48, fontWeight: 400, letterSpacing:'-0.03em', lineHeight: 1.02, color:'var(--ink-deep)', fontVariationSettings:"'opsz' 120", margin: 0}}>
+            Five things, and a <em style={{fontStyle:'italic', color:'var(--accent, var(--violet-600))'}}>question</em> for you.
+          </h2>
+
+          <PageTask title="Draft the investor update" meta="Deferred 3× · Work" marginNote="You said this mattered yesterday. Shall I block 90 minutes before lunch?"/>
+          <PageTask title="Pick a dentist and book" meta="Life · open 11 days"/>
+          <PageTask title="Read the Kearney memo" meta="Work"/>
+          <PageTask title="Expense the SF receipts" meta="Overdue · Work" overdue/>
+          <PageTask title="Morning walk" meta="Life" done/>
+
+          <div style={{borderTop:'1px solid var(--border)', paddingTop: 22, marginTop: 10}}>
+            <div style={{fontFamily:'var(--font-display)', fontStyle:'italic', fontSize: 22, color:'var(--accent-deep, var(--violet-800))', lineHeight: 1.35, letterSpacing:'-0.005em', fontVariationSettings:"'opsz' 36"}}>
+              — Before you start, what would make today feel quietly successful?
+            </div>
+            <div style={{marginTop: 12, background: '#fff', border: '1px dashed var(--border-strong)', borderRadius: 10, padding: '12px 14px', fontSize: 14, color:'var(--clay-500)', fontStyle:'italic', fontFamily:'var(--font-display)'}}>
+              write your answer here — or say it out loud.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style={{background: 'oklch(95% 0.015 75)', borderLeft:'1px solid var(--border)', padding:'52px 28px 28px', display:'flex', flexDirection:'column', gap:16, overflow:'auto'}}>
+        <div className="desk-rail-h">In the margin</div>
+        <MarginNote body="That memo from Kearney mentions pricing — I'll have it ready to show you when you open that task."/>
+        <MarginNote body="You've walked 5 mornings in a row. Just noting."/>
+        <MarginNote tinted body="Want me to draft the first two paragraphs of the update? I have the investor brief and last month's numbers."/>
+      </div>
+    </div>
+  );
+}
+
+function PageTask({ title, meta, done, overdue, marginNote }) {
+  const [d, setD] = React.useState(done);
+  return (
+    <div style={{display:'flex', gap: 14, alignItems:'flex-start', padding: '10px 0', borderBottom: '1px solid var(--border)'}}>
+      <button className={"task-inline-check " + (d ? 'done' : '')} onClick={() => setD(!d)}>{d && <IconCheck size={12}/>}</button>
+      <div style={{flex:1}}>
+        <div style={{fontFamily:'var(--font-display)', fontSize: 20, letterSpacing:'-0.01em', color: d ? 'var(--clay-300)' : 'var(--ink-deep)', textDecoration: d ? 'line-through' : 'none', fontWeight: 500, fontVariationSettings:"'opsz' 30"}}>{title}</div>
+        <div style={{fontSize: 12, color: overdue ? 'var(--danger)' : 'var(--clay-300)', marginTop: 2, letterSpacing:'0.02em'}}>{meta}</div>
+        {marginNote && (
+          <div style={{marginTop: 8, fontFamily:'var(--font-display)', fontStyle:'italic', fontSize: 14, color:'var(--accent-deep, var(--violet-800))', lineHeight: 1.4, paddingLeft: 12, borderLeft:'2px solid var(--accent, var(--violet-600))'}}>
+            {marginNote}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function MarginNote({ body, tinted }) {
+  return (
+    <div style={{padding: 14, background: tinted ? 'var(--accent-soft, var(--violet-100))' : '#fff', borderRadius: 12, border: tinted ? 'none' : '1px solid var(--border)'}}>
+      <div style={{fontSize: 10, letterSpacing:'0.12em', textTransform:'uppercase', fontWeight: 600, color: tinted ? 'var(--accent-deep, var(--violet-800))' : 'var(--clay-300)', marginBottom: 6}}>Violet</div>
+      <div style={{fontFamily:'var(--font-display)', fontStyle:'italic', fontSize: 15, lineHeight: 1.4, color: tinted ? 'var(--accent-deep, var(--violet-800))' : 'var(--ink-deep)'}}>
+        {body}
+      </div>
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────
+// Voice showcase (3 static stages)
+// ────────────────────────────────────────────────
+function VoiceShowcase({ stage }) {
+  return (
+    <div style={{width: 360, background: 'var(--bone)', borderRadius: 24, border: '1px solid var(--border)', boxShadow: 'var(--shadow-paper-md)', padding: '20px 20px 24px', display:'flex', flexDirection:'column', gap: 14}}>
+      <div className="voice-head" style={{marginBottom: 2}}>
+        <div className="voice-head-label">
+          {stage === 'listening' && <><span className="voice-head-dot"/> Listening</>}
+          {stage === 'final' && <>Transcribed</>}
+          {stage === 'parsed' && <>Understood</>}
+        </div>
+        <span style={{fontSize:11, color:'var(--clay-300)', fontFamily:'var(--font-mono)'}}>
+          {stage === 'listening' && '0:02'}
+          {stage === 'final' && '0:04'}
+          {stage === 'parsed' && '0:05'}
+        </span>
+      </div>
+      <div className="voice-transcript" style={{fontSize: 19, minHeight: 90, fontVariationSettings:"'opsz' 36"}}>
+        {stage === 'listening' && <><span>Remind me to call Sam</span> <span className="tentative">before Friday about the…</span></>}
+        {(stage === 'final' || stage === 'parsed') && <>Remind me to call Sam before Friday about the investor update.</>}
+      </div>
+      {stage !== 'parsed' && (
+        <div className="voice-wave">
+          {Array.from({length: 28}).map((_, i) => (
+            <div key={i} className="voice-wave-bar" style={{animationDelay: `${(i*0.05) % 0.8}s`, height: stage === 'final' ? 6 : undefined, animationPlayState: stage === 'final' ? 'paused' : 'running'}}/>
+          ))}
+        </div>
+      )}
+      {stage === 'parsed' && (
+        <div className="voice-parsed">
+          <div className="voice-parsed-h">Violet heard</div>
+          <div style={{fontSize: 15, fontWeight: 500, color: 'var(--ink-deep)'}}>Call Sam about the investor update</div>
+          <div style={{display:'flex', gap: 6, flexWrap:'wrap'}}>
+            <span className="pill pill--accent"><IconClock size={11}/> By Friday</span>
+            <span className="pill">Work</span>
+            <span className="pill"><IconBell size={11}/> Reminder set</span>
+          </div>
+        </div>
+      )}
+      <div style={{display:'flex', gap: 8}}>
+        <button className="btn btn--ghost" style={{flex:1, justifyContent:'center'}}>Cancel</button>
+        <button className="btn btn--accent" style={{flex:1, justifyContent:'center'}}>
+          {stage === 'parsed' ? <>Add it <IconCheck size={14}/></> : <>Done</>}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────
+// Supporting static screens
+// ────────────────────────────────────────────────
+function InboxScreenStatic() { return <InboxScreen/>; }
+
+function SignInScreen() {
+  return (
+    <div className="app" style={{justifyContent:'center', alignItems:'center', padding: 24, gap: 24, textAlign:'center', background:'var(--bone)'}}>
+      <div style={{flex:1, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap: 24, width:'100%'}}>
+        <div style={{display:'flex', alignItems:'center', gap: 10}}>
+          <div className="app-mark" style={{width: 40, height: 40, fontSize: 22}}>V</div>
+          <div style={{fontFamily:'var(--font-display)', fontSize: 28, letterSpacing:'-0.02em', color:'var(--ink-deep)'}}>Violet</div>
+        </div>
+
+        <div style={{fontFamily:'var(--font-display)', fontSize: 28, fontWeight: 400, letterSpacing:'-0.02em', color:'var(--ink-deep)', lineHeight: 1.15, maxWidth: 300}}>
+          A few things <em style={{fontStyle:'italic', color:'var(--accent, var(--violet-600))'}}>off your plate.</em>
+        </div>
+        <div style={{fontSize: 14, color:'var(--clay-500)', maxWidth: 280, lineHeight: 1.5}}>
+          Sign in to get started. Your tasks are yours — no one else can see them, ever.
+        </div>
+
+        <div style={{display:'flex', flexDirection:'column', gap: 10, width: '100%', maxWidth: 300}}>
+          <button className="btn" style={{background:'#fff', color:'var(--ink-deep)', border:'1px solid var(--border-strong)', justifyContent:'center', padding: 12, fontSize: 14}}>
+            <GoogleG/> Continue with Google
+          </button>
+        </div>
+        <div style={{fontSize: 12, color:'var(--clay-300)', maxWidth: 240, lineHeight: 1.5}}>
+          No password to remember. We never message people on your behalf.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function GoogleG() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 48 48">
+      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.3l6.7-6.7C35.3 2.3 30 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6c1.9-5.7 7.1-9.7 13.6-9.7z"/>
+      <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.2-.4-4.7H24v9h12.7c-.5 2.9-2.2 5.4-4.6 7.1l7.5 5.8c4.4-4 6.9-10 6.9-17.2z"/>
+      <path fill="#FBBC05" d="M10.4 28.8c-.5-1.4-.8-2.9-.8-4.5s.3-3.1.8-4.5l-7.8-6C1 17.2 0 20.5 0 24s1 6.8 2.6 10.2l7.8-5.4z"/>
+      <path fill="#34A853" d="M24 48c6 0 11.2-2 14.9-5.4l-7.5-5.8c-2 1.4-4.6 2.2-7.4 2.2-6.5 0-12-4.4-13.9-10.3l-7.8 5.4C6.5 42.5 14.6 48 24 48z"/>
+    </svg>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+
+</body>
+</html>

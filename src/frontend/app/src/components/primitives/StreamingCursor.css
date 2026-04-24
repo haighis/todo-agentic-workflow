@@ -1,0 +1,24 @@
+/*
+ * StreamingCursor — pulsing caret at the tail of a streaming bubble
+ * (plan-008 Phase 3). Pure CSS; honours prefers-reduced-motion.
+ */
+.streaming-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  vertical-align: text-bottom;
+  margin-left: 2px;
+  background: currentcolor;
+  animation: streaming-cursor-blink 1s steps(2, start) infinite;
+}
+
+@keyframes streaming-cursor-blink {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streaming-cursor {
+    animation: none;
+    opacity: 0.7;
+  }
+}

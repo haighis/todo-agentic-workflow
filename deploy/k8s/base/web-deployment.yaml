@@ -1,0 +1,53 @@
+# web — Vue 3 PWA served by nginx. Pure static so horizontally scalable.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: violet
+  labels:
+    app: violet-web
+    app.kubernetes.io/name: web
+    app.kubernetes.io/part-of: violet
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: violet-web
+  template:
+    metadata:
+      labels:
+        app: violet-web
+        app.kubernetes.io/name: web
+        app.kubernetes.io/part-of: violet
+    spec:
+      containers:
+        - name: web
+          image: ghcr.io/violet/web:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi

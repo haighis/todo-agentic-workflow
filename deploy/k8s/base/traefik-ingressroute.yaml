@@ -1,0 +1,78 @@
+# Traefik IngressRoutes for the two public hostnames. Assumes Traefik CRDs
+# (traefik.io/v1alpha1) and cert-manager are installed in the cluster.
+#
+# Mirrors the docker-compose routing split:
+#   • PathRegexp(^/api/v1/conversations/{id}/messages$)  -> agent
+#   • anything else on api.violet.example                -> api
+#   • app.violet.example                                 -> web
+---
+# Certificate requested from the Let's Encrypt HTTP-01 issuer. The issuer
+# itself (ClusterIssuer or Issuer) is cluster-global and is NOT owned by this
+# manifest set — provision it once per cluster.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: violet-tls
+  namespace: violet
+  labels:
+    app.kubernetes.io/part-of: violet
+spec:
+  secretName: violet-tls
+  issuerRef:
+    name: letsencrypt-http01
+    kind: ClusterIssuer
+  dnsNames:
+    - api.violet.example
+    - app.violet.example
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: violet-api
+  namespace: violet
+  labels:
+    app.kubernetes.io/part-of: violet
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-http01
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    # Agent chat SSE — highest priority so it wins the regex match over the
+    # api fallback below.
+    - kind: Rule
+      match: Host(`api.violet.example`) && PathRegexp(`^/api/v1/conversations/[^/]+/messages$`)
+      priority: 100
+      services:
+        - name: agent
+          port: 8080
+    # Everything else on api.violet.example -> .NET api.
+    - kind: Rule
+      match: Host(`api.violet.example`)
+      priority: 1
+      services:
+        - name: api
+          port: 8080
+  tls:
+    secretName: violet-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: violet-web
+  namespace: violet
+  labels:
+    app.kubernetes.io/part-of: violet
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-http01
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`app.violet.example`)
+      services:
+        - name: web
+          port: 80
+  tls:
+    secretName: violet-tls

@@ -1,0 +1,48 @@
+/*
+ * Port of .btn / .btn--primary / .btn--ghost / .btn--accent from
+ * src/frontend/styles/app.css:840–858.
+ *
+ * Consumers: src/components/primitives/Button.vue.
+ * The focus ring is provided by the universal :focus-visible rule in
+ * styles/focus.css — do not override here.
+ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: all 120ms;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.btn--primary {
+  background: var(--ink-deep);
+  color: var(--bone);
+}
+
+.btn--primary:hover {
+  background: var(--ink);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--border);
+}
+
+.btn--ghost:hover {
+  background: var(--bg-inset);
+}
+
+.btn--accent {
+  background: var(--accent, var(--violet-600));
+  color: var(--surface);
+}
+
+.btn--accent:hover {
+  background: var(--accent-deep, var(--violet-800));
+}

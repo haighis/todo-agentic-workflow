@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.violet.example/schemas/sse-events/heartbeat.schema.json",
+  "title": "SSE heartbeat event",
+  "type": "object",
+  "description": "Empty payload — consumers discard the body; the presence of the event is the signal.",
+  "additionalProperties": false,
+  "properties": {}
+}

@@ -1,0 +1,133 @@
+version: 2
+
+updates:
+  # --- .NET backend ---
+  - package-ecosystem: nuget
+    directory: /src/backend
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      microsoft:
+        patterns:
+          - "Microsoft.*"
+          - "System.*"
+      opentelemetry:
+        patterns:
+          - "OpenTelemetry*"
+      ef-core:
+        patterns:
+          - "Microsoft.EntityFrameworkCore*"
+      mediatr:
+        patterns:
+          - "MediatR*"
+      test:
+        patterns:
+          - "xunit*"
+          - "FluentAssertions*"
+          - "WireMock*"
+          - "Testcontainers*"
+
+  # --- Vue / PWA frontend ---
+  - package-ecosystem: npm
+    directory: /src/frontend/app
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      vue:
+        patterns:
+          - "vue"
+          - "@vue/*"
+          - "vue-*"
+          - "pinia"
+          - "vite-plugin-pwa"
+      vite:
+        patterns:
+          - "vite"
+          - "@vitejs/*"
+      lint:
+        patterns:
+          - "eslint*"
+          - "@typescript-eslint/*"
+          - "prettier"
+          - "stylelint*"
+      test:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+          - "@vue/test-utils"
+          - "@testing-library/*"
+          - "msw"
+          - "playwright*"
+          - "@playwright/*"
+      otel:
+        patterns:
+          - "@opentelemetry/*"
+
+  # --- Python agent sidecar ---
+  # Dependabot's `pip` ecosystem reads PEP 621 pyproject.toml (which is what
+  # uv writes). The `uv.lock` isn't updated by Dependabot directly — a CI
+  # step in ci-agent.yml (or a follow-up PR) regenerates it after merge.
+  - package-ecosystem: pip
+    directory: /src/agent
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      fastapi:
+        patterns:
+          - "fastapi"
+          - "uvicorn*"
+          - "starlette"
+      httpx:
+        patterns:
+          - "httpx"
+          - "respx"
+      observability:
+        patterns:
+          - "prometheus-client"
+          - "structlog"
+          - "opentelemetry-*"
+      test:
+        patterns:
+          - "pytest*"
+          - "mypy"
+          - "ruff"
+
+  # --- GitHub Actions ---
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      actions:
+        patterns:
+          - "*"
+
+  # --- Docker base images ---
+  - package-ecosystem: docker
+    directory: /src/backend/Violet.Api
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: docker
+    directory: /src/agent
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: docker
+    directory: /src/frontend/app
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3

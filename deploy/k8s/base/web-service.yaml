@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: violet
+  labels:
+    app: violet-web
+    app.kubernetes.io/part-of: violet
+spec:
+  type: ClusterIP
+  selector:
+    app: violet-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

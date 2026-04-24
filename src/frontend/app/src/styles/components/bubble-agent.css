@@ -1,0 +1,98 @@
+/*
+ * Port of .bubble-agent and descendants from
+ * src/frontend/styles/app.css:275–319 plus the three data-bubble
+ * overrides at lines 333–361.
+ *
+ * The three bubble treatments (editorial / card / minimal) are
+ * activated purely via body[data-bubble="..."] — the component itself
+ * is unaware of them.
+ */
+.bubble-agent {
+  display: flex;
+  gap: 12px;
+  max-width: 100%;
+}
+
+.bubble-agent-mark {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent-soft, var(--violet-100));
+  color: var(--accent-deep, var(--violet-800));
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.bubble-agent-body {
+  flex: 1;
+  padding-top: 2px;
+}
+
+.bubble-agent-name {
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--accent-deep, var(--violet-800));
+  margin-bottom: 4px;
+}
+
+.bubble-agent-text {
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--ink-deep);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+
+.bubble-agent-text em {
+  font-style: italic;
+}
+
+.bubble-agent-text .soft {
+  color: var(--clay-500);
+}
+
+/* ---- data-bubble treatments (no component knows about these) ---- */
+body[data-bubble='card'] .bubble-agent-text {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  line-height: 1.55;
+  background: var(--surface);
+  padding: 12px 14px;
+  border-radius: 18px 18px 18px 4px;
+  border: 1px solid var(--border);
+  color: var(--ink-deep);
+}
+
+body[data-bubble='card'] .bubble-agent-text em {
+  font-family: var(--font-display);
+  font-style: italic;
+}
+
+body[data-bubble='editorial'] .bubble-agent-text {
+  /* default editorial — intentionally empty */
+}
+
+body[data-bubble='minimal'] .bubble-agent-text {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-deep);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+body[data-bubble='minimal'] .bubble-agent-name {
+  color: var(--clay-500);
+}

@@ -1,0 +1,61 @@
+/*
+ * Port of .desk-composer and descendants from
+ * src/frontend/styles/app.css:790–838.
+ * Textarea auto-grows up to 120px; handled in JS by DesktopComposer.vue.
+ */
+.desk-composer {
+  padding: 10px 40px 22px;
+  background: linear-gradient(to bottom, transparent, var(--bone) 28%);
+}
+
+.desk-composer-inner {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  padding: 14px 14px 10px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-paper-md);
+}
+
+.desk-composer-inner:focus-within {
+  border-color: var(--accent, var(--violet-600));
+  box-shadow: 0 0 0 3px oklch(from var(--accent, oklch(48% 0.09 310deg)) l c h / 18%);
+}
+
+.desk-composer-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  resize: none;
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--ink);
+  line-height: 1.5;
+  min-height: 24px;
+  max-height: 120px;
+}
+
+.desk-composer-input::placeholder {
+  color: var(--clay-300);
+  font-family: var(--font-display);
+  font-style: italic;
+}
+
+.desk-composer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.desk-composer-hint {
+  font-size: 12px;
+  color: var(--clay-300);
+}
+
+.desk-composer-actions {
+  display: flex;
+  gap: 4px;
+}

@@ -1,0 +1,12 @@
+/*
+ * Port of .date-sep from src/frontend/styles/app.css:264–272.
+ */
+.date-sep {
+  text-align: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--clay-300);
+  letter-spacing: 0.02em;
+  padding: 10px 0 4px;
+}

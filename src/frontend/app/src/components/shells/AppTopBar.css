@@ -1,0 +1,70 @@
+/*
+ * AppTopBar — horizontal header with avatar + title + actions slot
+ * (plan-008 Phase 4). Lives at the top of each shell; paint is quiet
+ * so the content region below stays the focal point.
+ */
+.app-top-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  background: transparent;
+}
+
+.app-top-bar-title {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--ink-deep);
+  letter-spacing: -0.01em;
+}
+
+.app-top-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-top-bar-user {
+  position: relative;
+}
+
+.app-top-bar-user-btn {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.app-top-bar-user-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-paper-md);
+  padding: 6px;
+  min-width: 160px;
+  z-index: 20;
+}
+
+.app-top-bar-user-menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.app-top-bar-user-menu-item:hover {
+  background: var(--violet-100);
+}

@@ -1,0 +1,111 @@
+/*
+ * Port of .nudge-section / .nudge-scroll / .nudge-card and descendants
+ * from src/frontend/styles/app.css:593–681.
+ */
+.nudge-section {
+  padding: 4px 20px 12px;
+}
+
+.nudge-section-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.nudge-section-h h4 {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-deep, var(--violet-800));
+  font-style: normal;
+  font-variation-settings: 'opsz' 14;
+}
+
+.nudge-scroll {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin: 0 -20px;
+  padding-left: 20px;
+  padding-right: 20px;
+  scroll-snap-type: x mandatory;
+}
+
+.nudge-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.nudge-card {
+  flex-shrink: 0;
+  width: 240px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--shadow-paper-sm);
+}
+
+.nudge-card--tinted {
+  background: var(--accent-soft, var(--violet-100));
+  border-color: transparent;
+}
+
+.nudge-card-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--clay-500);
+  font-family: var(--font-body);
+}
+
+.nudge-card--tinted .nudge-card-label {
+  color: var(--accent-deep, var(--violet-800));
+}
+
+.nudge-card-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 1.2;
+  font-weight: 500;
+  color: var(--ink-deep);
+  letter-spacing: -0.01em;
+  font-variation-settings: 'opsz' 24;
+}
+
+.nudge-card-body {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--clay-500);
+}
+
+.nudge-card-foot {
+  margin-top: 4px;
+  display: flex;
+  gap: 8px;
+}
+
+.nudge-card-btn {
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-deep);
+  background: oklch(100% 0 0deg / 80%);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.nudge-card-btn--primary {
+  background: var(--ink-deep);
+  color: var(--bone);
+  border-color: transparent;
+}

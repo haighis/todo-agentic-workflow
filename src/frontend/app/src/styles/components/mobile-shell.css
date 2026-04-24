@@ -1,0 +1,81 @@
+/*
+ * Port of .app / .app-top / .app-top-left / .app-top-title / .app-top-sub /
+ * .app-top-icons / .chat-scroll from src/frontend/styles/app.css:174–261.
+ *
+ * Mobile Safari safe-area padding applied via env() so the top-strip clears
+ * the notch and the tab-bar slot clears the home indicator.
+ */
+.app {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bone);
+  font-family: var(--font-body);
+  color: var(--ink);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Top strip (mobile) */
+.app-top {
+  padding: calc(14px + env(safe-area-inset-top, 0)) 22px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bone);
+  position: relative;
+  z-index: 2;
+}
+
+.app-top-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-top-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-deep);
+  letter-spacing: -0.005em;
+}
+
+.app-top-sub {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--clay-300);
+  letter-spacing: 0.01em;
+  margin-top: -2px;
+}
+
+.app-top-icons {
+  display: flex;
+  gap: 6px;
+}
+
+/* Chat scroll / body region */
+.chat-scroll {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 8px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Mobile /chat: ChatSurface fills the body; only messages scroll, composer stays put */
+.chat-scroll:has(> .chat-dock--mobile-page) {
+  overflow: hidden;
+  gap: 0;
+  padding-bottom: 0;
+}
+
+/* Tab-bar slot wrapper — ensures safe-area-bottom padding lives on the
+   container so the consumer doesn't have to know about it. */
+.app-tab-slot {
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  background: transparent;
+}

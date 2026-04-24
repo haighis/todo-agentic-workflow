@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.violet.example/schemas/sse-events/tool_call.schema.json",
+  "title": "SSE tool_call event",
+  "type": "object",
+  "required": ["id", "name", "arguments"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Opaque provider-assigned id; pairs a tool_call with its subsequent tool_result."
+    },
+    "name": { "type": "string" },
+    "arguments": { "type": "object" }
+  }
+}

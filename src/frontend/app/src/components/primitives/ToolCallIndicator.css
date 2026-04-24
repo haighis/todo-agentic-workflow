@@ -1,0 +1,33 @@
+/*
+ * ToolCallIndicator — inline pill showing tool-call progress
+ * (plan-008 Phase 3). Uses the .pill shape; adds its own spinner glyph
+ * with a CSS-only rotation that respects prefers-reduced-motion.
+ */
+.tool-call-indicator-spinner {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: tool-call-indicator-spin 0.8s linear infinite;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+
+@keyframes tool-call-indicator-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-call-indicator-spinner {
+    animation: none;
+    border-right-color: currentcolor;
+  }
+}
+
+.tool-call-indicator-check,
+.tool-call-indicator-error {
+  margin-right: 4px;
+  font-weight: 600;
+}

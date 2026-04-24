@@ -1,0 +1,42 @@
+/*
+ * Port of .task-row and descendants from
+ * src/frontend/styles/app.css:574–590.
+ * The check glyph itself is styled by .task-inline-check (T23) — this
+ * file only covers the row shell + title + meta layout.
+ */
+.task-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.task-row:last-child {
+  border-bottom: none;
+}
+
+.task-row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-row-title {
+  font-size: 15px;
+  color: var(--ink-deep);
+  line-height: 1.35;
+  font-weight: 500;
+}
+
+.task-row-title.done {
+  text-decoration: line-through;
+  color: var(--clay-300);
+  font-weight: 400;
+}
+
+.task-row-meta {
+  margin-top: 6px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}

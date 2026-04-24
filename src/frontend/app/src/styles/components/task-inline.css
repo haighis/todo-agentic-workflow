@@ -1,0 +1,63 @@
+/*
+ * Port of .task-inline and descendants from
+ * src/frontend/styles/app.css:364–409.
+ *
+ * The `.done` state is conveyed by both color AND a shape cue
+ * (filled disc + check glyph) per ADR-004 §5 "Typography is never
+ * the only signal".
+ */
+.task-inline {
+  margin-top: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-paper-sm);
+}
+
+.task-inline-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.task-inline-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--stone);
+  flex-shrink: 0;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 120ms;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  color: var(--surface);
+}
+
+.task-inline-check.done {
+  background: var(--accent, var(--violet-600));
+  border-color: var(--accent, var(--violet-600));
+  color: var(--surface);
+}
+
+.task-inline-title {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-deep);
+  letter-spacing: -0.005em;
+}
+
+.task-inline-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-left: 32px;
+}

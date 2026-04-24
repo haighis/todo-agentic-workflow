@@ -1,0 +1,72 @@
+# OpenTelemetry Collector — local dev (Phase 5, Sprint 1).
+#
+# - Receives OTLP from the API (.NET) and the frontend (WebTracerProvider).
+# - Exports metrics on :8889 for Prometheus to scrape.
+# - Forwards logs to Loki's push API.
+# - Sends traces to the debug exporter (no Tempo yet; debug logs are a
+#   Phase-5 placeholder per ADR-003).
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+        cors:
+          # Mirrors Traefik violet-otel-cors; "*" avoids drift when Traefik listens on :8099 etc.
+          allowed_origins:
+            - "*"
+          allowed_headers:
+            - "*"
+
+processors:
+  batch:
+    timeout: 5s
+    send_batch_size: 1024
+  memory_limiter:
+    check_interval: 5s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+
+exporters:
+  # Prometheus pull exporter — Prometheus scrapes :8889 directly.
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    send_timestamps: true
+    resource_to_telemetry_conversion:
+      enabled: true
+
+  # Loki push for logs.
+  otlphttp/loki:
+    endpoint: http://loki:3100/otlp
+
+  # Traces have no sink yet — surface them in the collector's own stdout
+  # so developers can still see request spans in `docker compose logs`.
+  debug:
+    verbosity: normal
+    sampling_initial: 5
+    sampling_thereafter: 50
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+service:
+  extensions: [health_check]
+  telemetry:
+    logs:
+      level: info
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [debug]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [prometheus]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlphttp/loki]

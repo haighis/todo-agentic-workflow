@@ -1,0 +1,44 @@
+# Prometheus Operator ServiceMonitors. Assumes the Prometheus Operator CRDs
+# are installed and a Prometheus instance is configured to select
+# ServiceMonitors with `release: prometheus` (or whatever label your cluster
+# uses — adjust in the overlay if different).
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: violet-api
+  namespace: violet
+  labels:
+    app: violet-api
+    app.kubernetes.io/part-of: violet
+spec:
+  namespaceSelector:
+    matchNames:
+      - violet
+  selector:
+    matchLabels:
+      app: violet-api
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: violet-agent
+  namespace: violet
+  labels:
+    app: violet-agent
+    app.kubernetes.io/part-of: violet
+spec:
+  namespaceSelector:
+    matchNames:
+      - violet
+  selector:
+    matchLabels:
+      app: violet-agent
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

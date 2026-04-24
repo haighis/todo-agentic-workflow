@@ -1,0 +1,66 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: violet
+
+resources:
+  - ../../base
+
+# Dev images: CI rewrites the tag to the short SHA via `kustomize edit set
+# image` before apply. The placeholder `dev-latest` is what a hand-rolled
+# local apply picks up.
+images:
+  - name: ghcr.io/violet/api
+    newTag: dev-latest
+  - name: ghcr.io/violet/agent
+    newTag: dev-latest
+  - name: ghcr.io/violet/web
+    newTag: dev-latest
+
+# Dev scales down to 1 replica per service (web is 2 in base).
+patches:
+  - target:
+      kind: Deployment
+      name: web
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+
+  # Dev overlay hostnames and Features__ApplyMigrationsOnStart=true.
+  - target:
+      kind: ConfigMap
+      name: violet-config
+    patch: |-
+      - op: replace
+        path: /data/Features__ApplyMigrationsOnStart
+        value: "true"
+
+  - target:
+      kind: IngressRoute
+      name: violet-api
+    patch: |-
+      - op: replace
+        path: /spec/routes/0/match
+        value: Host(`api.violet.local`) && PathRegexp(`^/api/v1/conversations/[^/]+/messages$`)
+      - op: replace
+        path: /spec/routes/1/match
+        value: Host(`api.violet.local`)
+
+  - target:
+      kind: IngressRoute
+      name: violet-web
+    patch: |-
+      - op: replace
+        path: /spec/routes/0/match
+        value: Host(`app.violet.local`)
+
+  - target:
+      kind: Certificate
+      name: violet-tls
+    patch: |-
+      - op: replace
+        path: /spec/dnsNames
+        value:
+          - api.violet.local
+          - app.violet.local

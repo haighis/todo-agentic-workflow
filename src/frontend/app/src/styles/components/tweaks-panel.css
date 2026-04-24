@@ -1,0 +1,105 @@
+/*
+ * Port of .tweaks / .tweaks.open / .tweaks-h* / .tweaks-row / .tweaks-label /
+ * .tweaks-opts / .tweaks-opt{.active} / .tweaks-swatches / .tweaks-sw{.active}
+ * from src/frontend/styles/app.css:1109–1178.
+ */
+.tweaks {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 280px;
+  background: oklch(97.5% 0.01 80deg / 92%);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 16px;
+  z-index: 200;
+  box-shadow: var(--shadow-paper-lg);
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+  font-family: var(--font-body);
+}
+
+.tweaks.open {
+  display: flex;
+}
+
+.tweaks-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tweaks-h-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--ink-deep);
+}
+
+.tweaks-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tweaks-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--clay-300);
+}
+
+.tweaks-opts {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tweaks-opt {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 999px;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 120ms;
+}
+
+.tweaks-opt:hover {
+  border-color: var(--accent, var(--violet-600));
+}
+
+.tweaks-opt.active {
+  background: var(--accent, var(--violet-600));
+  color: var(--on-brand);
+  border-color: transparent;
+}
+
+.tweaks-swatches {
+  display: flex;
+  gap: 8px;
+}
+
+.tweaks-sw {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 120ms;
+  padding: 0;
+}
+
+.tweaks-sw.active {
+  border-color: var(--ink-deep);
+  transform: scale(1.08);
+}

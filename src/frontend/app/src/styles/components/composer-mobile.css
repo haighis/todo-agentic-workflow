@@ -1,0 +1,71 @@
+/*
+ * Port of .composer / .composer-inner / .composer-input / .composer-btn
+ * from src/frontend/styles/app.css:470–519.
+ * The focus ring on the inner surface is preserved via :focus-within
+ * so the whole capsule lights up when the input is focused.
+ */
+.composer {
+  padding: 8px 14px 14px;
+  background: linear-gradient(to bottom, transparent, var(--bone) 20%);
+}
+
+.composer-inner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 6px 6px 6px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: var(--shadow-paper-sm);
+}
+
+.composer-inner:focus-within {
+  border-color: var(--accent, var(--violet-600));
+  box-shadow: var(--shadow-violet);
+}
+
+.composer-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 15px;
+  padding: 8px 0;
+  color: var(--ink);
+}
+
+.composer-input::placeholder {
+  color: var(--clay-300);
+  font-family: var(--font-display);
+  font-style: italic;
+}
+
+.composer-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--clay-500);
+  transition: all 120ms;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.composer-btn:hover {
+  background: var(--bg-inset);
+}
+
+.composer-btn--send {
+  background: var(--accent, var(--violet-600));
+  color: var(--surface);
+}
+
+.composer-btn--send:hover {
+  background: var(--accent-deep, var(--violet-800));
+}

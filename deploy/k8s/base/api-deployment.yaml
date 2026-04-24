@@ -1,0 +1,86 @@
+# api — ASP.NET Core 8. Single replica per ADR-003 (SQLite = single writer).
+# When we migrate to Postgres (ADR-003 future work) the replica count can
+# rise; the PVC below disappears at that point too.
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: api-data
+  namespace: violet
+  labels:
+    app: violet-api
+    app.kubernetes.io/part-of: violet
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: violet
+  labels:
+    app: violet-api
+    app.kubernetes.io/name: api
+    app.kubernetes.io/part-of: violet
+spec:
+  replicas: 1
+  strategy:
+    # SQLite is a single-writer store — Recreate avoids two pods racing on
+    # the PVC during rollouts.
+    type: Recreate
+  selector:
+    matchLabels:
+      app: violet-api
+  template:
+    metadata:
+      labels:
+        app: violet-api
+        app.kubernetes.io/name: api
+        app.kubernetes.io/part-of: violet
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/violet/api:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: violet-config
+            - secretRef:
+                name: violet-secrets
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: api-data

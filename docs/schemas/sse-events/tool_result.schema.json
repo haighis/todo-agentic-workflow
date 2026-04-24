@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.violet.example/schemas/sse-events/tool_result.schema.json",
+  "title": "SSE tool_result event",
+  "type": "object",
+  "required": ["id", "ok", "summary"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string" },
+    "name": {
+      "type": "string",
+      "description": "Tool name (e.g. create_todo). Emitted by the sidecar for SPA cache invalidation."
+    },
+    "ok": { "type": "boolean" },
+    "summary": { "type": "string" }
+  }
+}

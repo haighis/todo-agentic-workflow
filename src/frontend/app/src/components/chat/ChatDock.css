@@ -1,0 +1,122 @@
+/*
+ * ChatDock — right-rail chat surface for the desktop shell
+ * (plan-008 Phase 4). Lays out a header, scrollable message column,
+ * and composer footer inside the existing .desk-rail container.
+ */
+.chat-dock {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+/* Mobile full-page chat: stretch inside .chat-scroll when that region stops scrolling */
+.chat-dock--mobile-page {
+  flex: 1;
+  min-height: 0;
+}
+
+.chat-dock-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px 8px;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chat-dock-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--clay-500);
+}
+
+.chat-dock-new-btn {
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-deep, var(--violet-800));
+  background: transparent;
+  border: 0;
+  padding: 4px 6px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.chat-dock-new-btn:hover {
+  background: var(--violet-100);
+}
+
+.chat-dock-messages-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-dock-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.chat-dock-messages--jump-pad {
+  padding-bottom: 56px;
+}
+
+.chat-dock-jump-bottom {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-deep);
+  box-shadow: var(--shadow-paper-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.chat-dock-jump-bottom:hover {
+  background: var(--bg-inset);
+}
+
+.chat-dock-empty {
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--clay-500);
+  padding: 16px 0;
+}
+
+.chat-dock-tool-calls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.chat-dock-composer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--border);
+  background: oklch(97% 0.012 78deg);
+}
+
+/* ChatSurface: composer is a direct .composer sibling of messages */
+.chat-dock > .composer {
+  flex-shrink: 0;
+}

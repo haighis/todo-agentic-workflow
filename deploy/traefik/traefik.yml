@@ -1,0 +1,55 @@
+# Traefik static configuration — local dev (Phase 5, Sprint 1).
+#
+# The compose file declares routers/services via Docker labels, so the
+# dynamic file only needs to carry middlewares and any non-docker rules.
+# TLS / cert-manager comes in Phase 6's k8s track.
+
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+
+entryPoints:
+  web:
+    address: ":80"
+  # `docker-compose.yml` maps these to the host; browse http://localhost:<port> (no hosts file).
+  violet-app:
+    address: ":18080"
+  violet-api:
+    address: ":18081"
+  websecure:
+    address: ":443"
+  traefik:
+    address: ":8080"
+
+# Dashboard + API — insecure only in dev, bound to the `traefik` entrypoint.
+api:
+  dashboard: true
+  insecure: true
+
+# Prometheus metrics on the traefik entrypoint (scraped by prometheus.yml).
+metrics:
+  prometheus:
+    entryPoint: traefik
+    addEntryPointsLabels: true
+    addServicesLabels: true
+    addRoutersLabels: true
+
+accessLog:
+  format: json
+  fields:
+    defaultMode: keep
+    headers:
+      defaultMode: drop
+
+log:
+  level: INFO
+  format: json
+
+providers:
+  docker:
+    exposedByDefault: false
+    # Must match the Docker network name (`networks.violet.name` in deploy/docker/docker-compose.yml).
+    network: violet
+  file:
+    filename: /etc/traefik/dynamic.yml
+    watch: true

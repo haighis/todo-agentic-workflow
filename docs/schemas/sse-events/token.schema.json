@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.violet.example/schemas/sse-events/token.schema.json",
+  "title": "SSE token event",
+  "type": "object",
+  "required": ["delta"],
+  "additionalProperties": false,
+  "properties": {
+    "delta": {
+      "type": "string",
+      "description": "Incremental assistant text. Multiple consecutive token events concatenate into the final assistant message body."
+    }
+  }
+}

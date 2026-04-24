@@ -1,0 +1,60 @@
+{
+  "app": {
+    "name": "Violet",
+    "tagline": "A personal task manager that talks with you."
+  },
+  "today": {
+    "header": {
+      "title": "Today",
+      "subtitle": "What matters now"
+    },
+    "empty": "Nothing for today.",
+    "loading": "Loading today…",
+    "error": "Couldn't load today.",
+    "comingSoon": "Today view — implementation in Sprint 5"
+  },
+  "list": {
+    "title": "List",
+    "empty": "This list is empty.",
+    "loading": "Loading list…",
+    "comingSoon": "List view — implementation in Sprint 5"
+  },
+  "review": {
+    "title": "Weekly review",
+    "comingSoon": "Review view — implementation in Sprint 5"
+  },
+  "reach": {
+    "title": "Reach",
+    "subtitle": "Notification preferences",
+    "comingSoon": "Reach view — implementation in Sprint 5"
+  },
+  "login": {
+    "title": "Sign in to Violet",
+    "subtitle": "Continue with Google. Sign-in runs through Auth0 — no Violet password.",
+    "google": "Continue with Google",
+    "error": "Sign-in failed. Please try again."
+  },
+  "completeProfile": {
+    "title": "One more thing",
+    "subtitle": "Confirm your time zone so reminders land at the right hour.",
+    "timezone": "Time zone",
+    "save": "Save and continue"
+  },
+  "chat": {
+    "composer": {
+      "placeholder": "Tell Violet what's next…",
+      "send": "Send",
+      "voice": "Voice"
+    },
+    "streaming": "Thinking…",
+    "error": "Something went wrong while streaming."
+  },
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "back": "Back",
+    "loading": "Loading…",
+    "retry": "Retry"
+  }
+}

@@ -1,0 +1,11 @@
+# Recording rules — placeholder.
+#
+# Phase 5 v1 dashboards read raw counters/histograms directly. When panels
+# start to feel expensive (or a rule is reused across more than one panel
+# or alert), define pre-aggregated series here. Examples that are likely
+# to land first:
+#   - job:violet_api_request_rate:5m
+#   - job:violet_api_latency_p95:5m
+#   - job:violet_agent_first_token_p95:5m
+
+groups: []

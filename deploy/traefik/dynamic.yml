@@ -1,0 +1,47 @@
+# Traefik dynamic configuration — local dev (Phase 5, Sprint 1).
+#
+# Routers/services for api/agent/web/otel are attached via Docker labels
+# in docker-compose.yml. This file only carries reusable middlewares.
+
+http:
+  middlewares:
+    # Strip Traefik path prefix before forwarding OTLP to the collector (:4318).
+    violet-otel-strip:
+      stripPrefix:
+        prefixes:
+          - "/otel"
+
+    # Compress responses where the client accepts it.
+    violet-gzip:
+      compress: {}
+
+    # Conservative set of security headers for local dev. Production values
+    # (HSTS etc.) come in Phase 6 with TLS termination.
+    violet-sec-headers:
+      headers:
+        frameDeny: true
+        contentTypeNosniff: true
+        browserXssFilter: true
+        referrerPolicy: "strict-origin-when-cross-origin"
+        customRequestHeaders:
+          X-Forwarded-Proto: "http"
+
+    # Permissive CORS for the OTLP HTTP collector route (browser exporter).
+    violet-otel-cors:
+      headers:
+        accessControlAllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        accessControlAllowHeaders:
+          - "*"
+        accessControlAllowOriginList:
+          - "http://localhost"
+          - "http://localhost:5173"
+        # app.violet.local, localhost, and 127.0.0.1 (with optional port).
+        accessControlAllowOriginListRegex:
+          - "^http://app\\.violet\\.local(:\\d+)?$"
+          - "^http://localhost(:\\d+)?$"
+          - "^http://127\\.0\\.0\\.1(:\\d+)?$"
+        accessControlMaxAge: 100
+        addVaryHeader: true

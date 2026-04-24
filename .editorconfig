@@ -1,0 +1,24 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+
+[*.{cs,csproj,sln,props,targets}]
+indent_size = 4
+
+[*.{ts,tsx,js,jsx,vue,json,yaml,yml,md,html,css,scss}]
+indent_size = 2
+
+[*.py]
+indent_size = 4
+
+[*.{ps1,cmd,bat}]
+end_of_line = crlf
+indent_size = 4
+
+[{Makefile,makefile}]
+indent_style = tab

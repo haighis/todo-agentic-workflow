@@ -1,0 +1,28 @@
+/*
+ * Extracted from .app-mark in src/frontend/styles/app.css:202–216.
+ * Size prop maps:
+ *   sm → 26px circle (mobile header default, matches prototype)
+ *   md → 30px circle (desktop-side-brand inline override at
+ *        components/desktop.jsx:23)
+ */
+.app-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent, var(--violet-600));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--surface);
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.app-mark--md {
+  width: 30px;
+  height: 30px;
+  font-size: 17px;
+}

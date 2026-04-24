@@ -1,0 +1,64 @@
+/*
+ * TodoItemMenu — trigger + small absolutely-positioned dropdown.
+ * Stays self-contained so the leaf can drop into any todo row
+ * without inheriting parent layout assumptions.
+ */
+.todo-item-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.todo-item-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--clay-500);
+  cursor: pointer;
+  padding: 0;
+  transition: background 120ms;
+}
+
+.todo-item-menu-trigger:hover {
+  background: var(--bg-inset);
+}
+
+.todo-item-menu-pop {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 140px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-paper-md, var(--shadow-paper-sm));
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 50;
+}
+
+.todo-item-menu-item {
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--ink);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.todo-item-menu-item:hover {
+  background: var(--bg-inset);
+}
+
+.todo-item-menu-item--danger {
+  color: oklch(45% 0.13 28deg);
+}

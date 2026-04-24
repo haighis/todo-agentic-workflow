@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.violet.example/schemas/sse-events/done.schema.json",
+  "title": "SSE done event",
+  "type": "object",
+  "required": ["messageId"],
+  "additionalProperties": false,
+  "properties": {
+    "messageId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Canonical Message.Id of the assistant's final persisted turn."
+    }
+  }
+}

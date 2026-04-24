@@ -1,0 +1,35 @@
+/*
+ * Port of .list-view / .list-section-h from
+ * src/frontend/styles/app.css:548–573.
+ */
+.list-view {
+  padding: 14px 20px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.list-section-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 2px;
+  /* Air above section titles (Active, Completed, etc.) */
+  margin-top: 20px;
+}
+
+.list-section-h h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink-deep);
+  font-variation-settings: 'opsz' 48;
+}
+
+.list-section-h .count {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--clay-500);
+}
