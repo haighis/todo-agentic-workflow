@@ -38,7 +38,7 @@ RUN dotnet publish Violet.Api/Violet.Api.csproj \
     /p:UseAppHost=false
 
 # -------- Stage 2: aspnet runtime --------
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 
 ENV DOTNET_RUNNING_IN_CONTAINER=true \
     ASPNETCORE_URLS=http://+:8080 \
