@@ -18,7 +18,7 @@ COPY . .
 RUN npm run build
 
 # -------- Stage 2: nginx runtime serving the SPA --------
-FROM nginx:1.27-alpine AS runtime
+FROM nginx:1.31-alpine AS runtime
 
 # Minimal config with SPA history-fallback.
 COPY nginx.conf /etc/nginx/conf.d/default.conf
