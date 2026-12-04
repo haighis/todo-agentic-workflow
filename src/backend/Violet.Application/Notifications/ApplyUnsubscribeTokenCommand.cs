@@ -1,3 +1,5 @@
+/usr/bin/bash: warning: setlocale: LC_ALL: cannot change locale (en_US.UTF-8): No such file or directory
+bash: warning: setlocale: LC_ALL: cannot change locale (en_US.UTF-8): No such file or directory
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -44,9 +46,16 @@ public sealed class ApplyUnsubscribeTokenHandler
     {
         var pref = await _db.NotificationPreferences
             .Include(p => p.ChannelBindings)
+            .Where(p => p.OwnerId == request.UserId)
             .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
         if (pref is null)
+        {
+            return new ApplyUnsubscribeTokenResult(BindingFound: false, AlreadyDisabled: false);
+        }
+
+        // Defense-in-depth: verify the loaded entity matches the request UserId.
+        if (pref.OwnerId != request.UserId)
         {
             return new ApplyUnsubscribeTokenResult(BindingFound: false, AlreadyDisabled: false);
         }
@@ -77,3 +86,4 @@ public sealed class ApplyUnsubscribeTokenHandler
         return new ApplyUnsubscribeTokenResult(BindingFound: true, AlreadyDisabled: wasDisabled);
     }
 }
+

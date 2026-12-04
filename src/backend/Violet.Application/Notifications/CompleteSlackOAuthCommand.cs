@@ -1,3 +1,5 @@
+/usr/bin/bash: warning: setlocale: LC_ALL: cannot change locale (en_US.UTF-8): No such file or directory
+bash: warning: setlocale: LC_ALL: cannot change locale (en_US.UTF-8): No such file or directory
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -54,14 +56,22 @@ public sealed class CompleteSlackOAuthHandler : IRequestHandler<CompleteSlackOAu
             throw new ArgumentException("Channel id is required.", nameof(request));
         }
 
+        var currentUserId = _currentUser.Id;
         var address = $"{request.BotToken}|{request.ChannelId}";
         var pref = await _db.NotificationPreferences
             .Include(p => p.ChannelBindings)
+            .Where(p => p.OwnerId == currentUserId)
             .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
         if (pref is null)
         {
-            pref = NotificationPreference.Create(_currentUser.Id);
+            pref = NotificationPreference.Create(currentUserId);
+            _db.NotificationPreferences.Add(pref);
+        }
+        else if (pref.OwnerId != currentUserId)
+        {
+            // Defense-in-depth: should not happen with global query filter.
+            pref = NotificationPreference.Create(currentUserId);
             _db.NotificationPreferences.Add(pref);
         }
 
@@ -89,3 +99,4 @@ public sealed class CompleteSlackOAuthHandler : IRequestHandler<CompleteSlackOAu
         _logger.LogInformation("Slack OAuth grant stored for user {UserId}.", _currentUser.Id);
     }
 }
+

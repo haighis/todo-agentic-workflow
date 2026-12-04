@@ -1,3 +1,5 @@
+/usr/bin/bash: warning: setlocale: LC_ALL: cannot change locale (en_US.UTF-8): No such file or directory
+bash: warning: setlocale: LC_ALL: cannot change locale (en_US.UTF-8): No such file or directory
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -47,14 +49,22 @@ public sealed class ReplaceNotificationPreferencesHandler
         ReplaceNotificationPreferencesCommand request,
         CancellationToken cancellationToken)
     {
+        var currentUserId = _currentUser.Id;
         var pref = await _db.NotificationPreferences
             .Include(p => p.ChannelBindings)
+            .Where(p => p.OwnerId == currentUserId)
             .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
         if (pref is null)
         {
-            pref = NotificationPreference.Create(_currentUser.Id);
+            pref = NotificationPreference.Create(currentUserId);
             _db.NotificationPreferences.Add(pref);
+        }
+        else if (pref.OwnerId != currentUserId)
+        {
+            // Defense-in-depth: loaded entity must belong to current user.
+            throw new Violet.Application.Exceptions.ForbiddenException(
+                "Cannot modify another user's notification preferences.");
         }
 
         var keep = new HashSet<Channel>(request.Channels.Select(c => c.Channel));
@@ -80,3 +90,4 @@ public sealed class ReplaceNotificationPreferencesHandler
         return GetNotificationPreferencesHandler.ToDto(pref);
     }
 }
+

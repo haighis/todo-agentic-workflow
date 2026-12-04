@@ -1,3 +1,5 @@
+/usr/bin/bash: warning: setlocale: LC_ALL: cannot change locale (en_US.UTF-8): No such file or directory
+bash: warning: setlocale: LC_ALL: cannot change locale (en_US.UTF-8): No such file or directory
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Violet.Application.Abstractions;
@@ -28,13 +30,23 @@ public sealed class GetNotificationPreferencesHandler
         GetNotificationPreferencesQuery request,
         CancellationToken cancellationToken)
     {
+        var currentUserId = _currentUser.Id;
         var pref = await _db.NotificationPreferences
             .Include(p => p.ChannelBindings)
+            .Where(p => p.OwnerId == currentUserId)
             .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
         if (pref is null)
         {
-            pref = NotificationPreference.Create(_currentUser.Id);
+            pref = NotificationPreference.Create(currentUserId);
+            _db.NotificationPreferences.Add(pref);
+            await _db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        else if (pref.OwnerId != currentUserId)
+        {
+            // Defense-in-depth: should not happen with global query filter,
+            // but ensures we never leak another user's preferences.
+            pref = NotificationPreference.Create(currentUserId);
             _db.NotificationPreferences.Add(pref);
             await _db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
@@ -52,3 +64,4 @@ public sealed class GetNotificationPreferencesHandler
         return new NotificationPreferenceDto(pref.Id, channels);
     }
 }
+

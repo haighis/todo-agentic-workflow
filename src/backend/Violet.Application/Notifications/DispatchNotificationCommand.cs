@@ -1,3 +1,5 @@
+/usr/bin/bash: warning: setlocale: LC_ALL: cannot change locale (en_US.UTF-8): No such file or directory
+bash: warning: setlocale: LC_ALL: cannot change locale (en_US.UTF-8): No such file or directory
 using System.Diagnostics;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -80,11 +82,20 @@ public sealed class DispatchNotificationHandler : IRequestHandler<DispatchNotifi
     public async Task<DispatchOutcome> Handle(
         DispatchNotificationCommand request, CancellationToken cancellationToken)
     {
+        // Load notification preferences explicitly for the target user to ensure
+        // the global query filter is not bypassed by impersonation contexts.
         var pref = await _db.NotificationPreferences
             .Include(p => p.ChannelBindings)
+            .Where(p => p.OwnerId == request.UserId)
             .SingleOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
         var binding = pref?.ChannelBindings.FirstOrDefault(b => b.Channel == request.Channel);
+
+        // Defense-in-depth: verify ownership even if the query returned something.
+        if (pref is not null && pref.OwnerId != request.UserId)
+        {
+            binding = null;
+        }
 
         if (binding is null || !binding.IsEnabled)
         {
@@ -205,3 +216,4 @@ public sealed class DispatchNotificationHandler : IRequestHandler<DispatchNotifi
             : now >= s || now < e;
     }
 }
+
