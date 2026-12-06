@@ -27,7 +27,7 @@
     "@opentelemetry/resources": "^2.7.0",
     "@opentelemetry/sdk-trace-web": "^2.7.0",
     "@opentelemetry/semantic-conventions": "^1.40.0",
-    "@tanstack/vue-query": "^5.99.2",
+    "@tanstack/vue-query": "^5.100.5",
     "@vueuse/core": "^14.2.1",
     "pinia": "^3.0.4",
     "vue": "^3.5.32",
