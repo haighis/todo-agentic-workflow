@@ -44,6 +44,13 @@ public sealed class ScoreNudgesHandler : IRequestHandler<ScoreNudgesCommand, Uni
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
+        // Ownership enforcement — one cross-tenant id poisons the whole batch.
+        if (todos.Any(t => t.OwnerId != _currentUser.Id))
+        {
+            throw new ForbiddenException(
+                "One or more todos do not belong to the acting user.");
+        }
+
         foreach (var entry in request.Scores)
         {
             var todo = todos.FirstOrDefault(t => t.Id == entry.TodoId);
@@ -54,3 +61,4 @@ public sealed class ScoreNudgesHandler : IRequestHandler<ScoreNudgesCommand, Uni
         return Unit.Value;
     }
 }
+
